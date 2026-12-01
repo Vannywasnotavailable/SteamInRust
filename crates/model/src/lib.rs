@@ -382,6 +382,13 @@ impl OwnedApp {
         self.kind == "dlc"
     }
 
+    /// Steam's tools (Proton, the Steam Linux Runtime, redistributables,
+    /// SDKs, dedicated servers): Steam's library hides them unless you ask
+    /// for Tools.
+    pub fn is_tool(&self) -> bool {
+        matches!(self.kind.as_str(), "tool" | "config")
+    }
+
     /// Can it be installed and played on this computer's system? Like
     /// Steam: from the app's own system list, else its launch options;
     /// unknown counts as yes.
@@ -2528,9 +2535,11 @@ pub mod chat {
         format!("[img src=\"{src}\" width=\"{width}\" height=\"{height}\"][/img]")
     }
 
-    /// A quote of someone's message, to put in the message box.
+    /// A quote of someone's message, to put in the message box, in Steam's
+    /// own form (`[quote author="…"]`): the official client, the web and
+    /// the phone app show that one with its author.
     pub fn quote(author: &str, text: &str) -> String {
-        format!("[quote={}]{}[/quote]\n", author.replace([']', '['], ""), escape(text))
+        format!("[quote author=\"{}\"]{}[/quote]\n", author.replace([']', '[', '"'], ""), escape(text))
     }
 
     /// A `[quote…]…[/quote]` at the start of what's typed (from "Quote"),
